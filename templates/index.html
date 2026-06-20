@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathAI: Spam Classification System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .confidence-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .confidence-high {
+            background-color: #28a745;
+            color: white;
+        }
+        .confidence-low {
+            background-color: #dc3545;
+            color: white;
+        }
+        .keyword-tag {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px 5px 5px 0;
+            border-radius: 20px;
+            background-color: #ffc107;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .result-section {
+            margin-top: 25px;
+        }
+        .result-box {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .result-box.spam {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+        .result-box.ham {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card">
+                <!-- Header -->
+                <div class="card-header text-white text-center py-4">
+                    <h2 class="mb-0"><i class="bi bi-shield-check"></i> MathAI: Spam Classification System</h2>
+                </div>
+
+                <!-- Main Content -->
+                <div class="card-body p-4">
+                    <p class="text-center text-muted mb-4">
+                        Model using Support Vector Machine (SVM) algorithm. Please enter the message or email content to check below.
+                    </p>
+                    
+                    <!-- Form -->
+                    <form method="POST">
+                        <div class="mb-3">
+                            <textarea class="form-control" name="email_text" rows="6" 
+                                    placeholder="Enter English text here... (Example: WINNER! You have been selected...)" 
+                                    required>{{ email_text }}</textarea>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-search"></i> Check Now
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Prediction Results -->
+                    {% if prediction %}
+                        <div class="result-section">
+                            <!-- Prediction Result -->
+                            <div class="result-box {% if is_spam %}spam{% else %}ham{% endif %}">
+                                <h4 class="mb-3"><i class="bi {% if is_spam %}bi-exclamation-triangle-fill{% else %}bi-check-circle-fill{% endif %}"></i> {{ prediction }}</h4>
+                                
+                                <!-- Confidence Score -->
+                                {% if confidence %}
+                                    <div class="mb-3">
+                                        <p class="mb-2"><strong>Confidence:</strong></p>
+                                        <div class="confidence-badge {% if is_spam %}confidence-low{% else %}confidence-high{% endif %}">
+                                            {{ confidence }}%
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Keywords (Only show when SPAM) -->
+                                {% if is_spam and keywords %}
+                                    <div class="mt-4 pt-3 border-top">
+                                        <p class="mb-3"><strong>Suspicious Keywords:</strong></p>
+                                        <div>
+                                            {% for keyword, score in keywords %}
+                                                <span class="keyword-tag" title="Score: {{ "%.3f"|format(score) }}">
+                                                    {{ keyword }}
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer -->
+                <div class="card-footer text-center text-muted py-3">
+                    <small>Project - SVM Model with Linear Kernel</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</script>
+</body>
+</html>
